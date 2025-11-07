@@ -1,0 +1,39 @@
+{
+  "manifest_version": 1,
+  "package": "maimbot_reply_translator",
+  "name": "即时翻译助手 (MaiMBot Reply Translator)",
+  "version": "0.1.0",
+  "description": "快速翻译回复内容，支持“翻译一下”“翻译成英语/日文”等自然语言触发词。",
+  "author": {
+    "name": "MaiMBot Community"
+  },
+  "license": "MIT",
+  "host_application": {
+    "min_version": "0.11.0"
+  },
+  "homepage_url": "https://docs.mai-mai.org/develop/plugin_develop/",
+  "repository_url": "",
+  "documentation_url": "",
+  "issues_url": "",
+  "keywords": ["translation", "reply", "llm"],
+  "categories": ["Utilities", "Productivity"],
+  "default_locale": "zh-CN",
+  "entry_module": "plugin",
+  "entry_class": "ReplyTranslatorPlugin",
+  "plugin_info": {
+    "is_built_in": false,
+    "plugin_type": "utility",
+    "components": [
+      {
+        "type": "event_handler",
+        "name": "reply_translation",
+        "description": "拦截“翻译一下”并翻译被回复的消息"
+      }
+    ],
+    "features": [
+      "回复命令翻译触发",
+      "可选自建翻译API",
+      "语言别名识别"
+    ]
+  }
+}
