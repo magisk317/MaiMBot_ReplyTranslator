@@ -1,0 +1,58 @@
+# maimbot_reply_translator - 示例配置
+# 复制为 config.toml 后按照实际环境填写，切勿在仓库中提交真实密钥。
+
+[plugin]
+enabled = true
+config_version = "0.1.0"
+debug_logging = false
+
+[translation]
+default_target_lang = "zh-CN"
+model_key = "translator"
+fallback_model_key = "replyer"
+temperature = 0.3
+max_tokens = 512
+prompt_template = """
+You are an impartial translation engine. Translate the user input into {target_lang}.
+Preserve the original meaning, punctuation, line breaks, tone, and emojis.
+Do NOT add commentary, explanations, questions, or any extra words.
+Output ONLY the translated text.
+
+Source text:
+{source_text}
+"""
+echo_original = true
+set_reply = true
+same_language_responses = [
+  "这段本来就是{lang_name}呀，原汁原味奉上：\n{source_text}",
+  "{lang_name}版本已在你手上：\n{source_text}"
+]
+
+[translation.language_display_names]
+zh = "中文"
+ja = "日文"
+ko = "韩文"
+latin = "英文"
+
+[translation.custom_api]
+enabled = false
+base_url = "https://example.com"
+path = "/v1/chat/completions"
+models = ["your-model-name"]
+model = ""
+api_key = "YOUR_API_KEY"
+timeout_seconds = 30
+system_prompt = "You are a precise translation engine that always answers in {target_lang}."
+
+[translation.language_aliases]
+"英语" = "en"
+"英文" = "en"
+"English" = "en"
+"日语" = "ja"
+"日文" = "ja"
+"Japanese" = "ja"
+"中文" = "zh-CN"
+"汉语" = "zh-CN"
+
+[trigger]
+keywords = ["翻译一下", "翻译下", "翻译"]

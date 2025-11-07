@@ -1,0 +1,5 @@
+# Ignore real config to keep API keys private
+config.toml
+
+# Optional local overrides
+*.local.toml
