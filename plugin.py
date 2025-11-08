@@ -117,16 +117,32 @@ class ReplyTranslationEventHandler(BaseEventHandler):
         target_lang = (cmd_match.target_lang or default_lang).strip()
         inline_text = cmd_match.inline_text.strip()
 
+        fallback_text, fallback_record = self._resolve_reply_text(message, debug_logging=debug_logging)
+        reply_text: str
+        reply_record: Optional[DatabaseMessages]
+
         if not inline_text:
-            reply_text, reply_record = self._resolve_reply_text(message, debug_logging=debug_logging)
+            reply_text, reply_record = fallback_text, fallback_record
         else:
             pruned_inline = self._strip_instruction_suffix(
                 inline_text, target_lang=target_lang, debug_logging=debug_logging
             )
             if pruned_inline != inline_text and debug_logging:
                 self.logger.debug("[Debug] 去除附加指令，保留内容=%r", pruned_inline)
-            if not pruned_inline:
-                reply_text, reply_record = self._resolve_reply_text(message, debug_logging=debug_logging)
+            use_fallback = not pruned_inline
+            if (
+                not use_fallback
+                and fallback_text
+                and self._looks_like_instruction_request(pruned_inline)
+            ):
+                use_fallback = True
+                if debug_logging:
+                    self.logger.debug(
+                        "[Debug] 附加文本疑似指令（%r），将改为翻译被回复的内容。",
+                        pruned_inline,
+                    )
+            if use_fallback:
+                reply_text, reply_record = fallback_text, fallback_record
             else:
                 reply_text, reply_record = pruned_inline, None
 
@@ -276,6 +292,68 @@ class ReplyTranslationEventHandler(BaseEventHandler):
             if any(verb in suffix for verb in verbs):
                 return cleaned[:idx].rstrip("，,。；; ").strip()
         return cleaned
+
+    def _looks_like_instruction_request(self, text: str) -> bool:
+        if not text:
+            return True
+        stripped = text.strip()
+        if not stripped:
+            return True
+        stripped = stripped.lstrip("，,。；;、:：.!?！？～~—- 　")
+        if not stripped:
+            return True
+        stripped = re.sub(r"^(?:然后|并且|顺便|另外|再|接着|同时|以及|并)\s*", "", stripped)
+        stripped = stripped.lstrip()
+        if not stripped:
+            return True
+        lowered = stripped.lower()
+        instruction_tokens = (
+            "总结",
+            "总结下",
+            "总结一下",
+            "概括",
+            "概述",
+            "翻译",
+            "解释",
+            "描述",
+            "回答",
+            "告诉",
+            "提供",
+            "输出",
+            "生成",
+            "写",
+            "写一",
+            "制作",
+            "列出",
+            "分析",
+            "介绍",
+            "整理",
+            "归纳",
+            "继续",
+            "补充",
+            "润色",
+            "扩写",
+            "续写",
+            "改写",
+            "总结这",
+            "translate",
+            "summarize",
+            "summarise",
+            "explain",
+            "describe",
+            "answer",
+            "list",
+            "write",
+            "generate",
+            "provide",
+            "analyze",
+            "analyse",
+        )
+        for token in instruction_tokens:
+            token_lower = token.lower()
+            if stripped.startswith(token) or lowered.startswith(token_lower):
+                return True
+        return False
 
     def _detect_language_family(self, text: str) -> str:
         if not text:
